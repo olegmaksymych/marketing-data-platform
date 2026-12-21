@@ -1,0 +1,65 @@
+version: 2
+
+sources:
+  - name: raw
+    database: "{{ env_var('GCP_PROJECT') }}"
+    schema: raw
+    description: Daily extracts from ad platforms and GA4, loaded as day partitions.
+    tables:
+      - name: google_ads_daily
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 2, period: day}
+          error_after: {count: 4, period: day}
+        columns:
+          - name: segments_date
+            tests: [not_null]
+          - name: campaign_id
+            tests: [not_null]
+      - name: meta_ads_daily
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 2, period: day}
+          error_after: {count: 4, period: day}
+        columns:
+          - name: date_start
+            tests: [not_null]
+          - name: campaign_id
+            tests: [not_null]
+      - name: tiktok_ads_daily
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 2, period: day}
+          error_after: {count: 4, period: day}
+        columns:
+          - name: stat_time_day
+            tests: [not_null]
+          - name: campaign_id
+            tests: [not_null]
+      - name: ga4_daily
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 2, period: day}
+          error_after: {count: 4, period: day}
+        columns:
+          - name: event_date
+            tests: [not_null]
+      - name: fx_rates_daily
+        description: ECB reference exchange rates to USD fetched from the Frankfurter API (business days only).
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 7, period: day}
+        columns:
+          - name: rate_date
+            tests: [not_null]
+          - name: currency_code
+            tests: [not_null]
+
+  - name: ga4_public
+    database: bigquery-public-data
+    schema: ga4_obfuscated_sample_ecommerce
+    description: Real, obfuscated GA4 export of the Google Merchandise Store (Nov 2020 to Jan 2021).
+    tables:
+      - name: events
+        identifier: "events_*"

@@ -1,0 +1,17 @@
+.env
+venv/
+__pycache__/
+data/raw/
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+profiles.yml
+*.json
+!dbt_project/**/*.json
+terraform/.terraform/
+terraform/*.tfstate*
+terraform/terraform.tfvars
+terraform/.terraform.lock.hcl
+
+.venv/
+.idea/

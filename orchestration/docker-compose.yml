@@ -1,0 +1,27 @@
+services:
+  airflow:
+    image: apache/airflow:2.10.5-python3.11
+    command: standalone
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+      _PIP_ADDITIONAL_REQUIREMENTS: "google-cloud-bigquery google-cloud-storage requests"
+      PROJECT_ROOT: /opt/airflow/marketing-data-platform
+      DBT_TARGET: dev
+      SANDBOX_MODE: ${SANDBOX_MODE:-true}
+      GCP_PROJECT: ${GCP_PROJECT}
+      GOOGLE_CLOUD_PROJECT: ${GCP_PROJECT}
+      BQ_LOCATION: ${BQ_LOCATION:-US}
+      RAW_DATASET: ${RAW_DATASET:-raw}
+      GCS_BUCKET: ${GCS_BUCKET:-}
+      GOOGLE_APPLICATION_CREDENTIALS: /opt/airflow/adc.json
+    volumes:
+      - ./marketing_pipeline_dag.py:/opt/airflow/dags/marketing_pipeline_dag.py:ro
+      - ..:/opt/airflow/marketing-data-platform:ro
+      - ${GOOGLE_ADC_PATH}:/opt/airflow/adc.json:ro
+      - airflow-home:/opt/airflow
+
+volumes:
+  airflow-home:

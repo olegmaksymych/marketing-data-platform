@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: stg_google_ads
+    description: Google Ads daily campaign stats, latest delivery per day and campaign, typed and flagged.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [report_date, campaign_id]
+    columns:
+      - name: report_date
+        tests: [not_null]
+      - name: platform
+        tests:
+          - accepted_values:
+              values: [google]
+      - name: is_valid_record
+        tests: [not_null]
+
+  - name: stg_meta_ads
+    description: Meta Ads daily campaign stats, string metrics cast to numbers.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [report_date, campaign_id]
+    columns:
+      - name: report_date
+        tests: [not_null]
+      - name: platform
+        tests:
+          - accepted_values:
+              values: [meta]
+      - name: is_valid_record
+        tests: [not_null]
+
+  - name: stg_tiktok_ads
+    description: TikTok Ads daily campaign stats.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [report_date, campaign_id]
+    columns:
+      - name: report_date
+        tests: [not_null]
+      - name: platform
+        tests:
+          - accepted_values:
+              values: [tiktok]
+      - name: is_valid_record
+        tests: [not_null]
+
+  - name: stg_ga4_daily
+    description: GA4 daily sessions and transactions by source, medium and campaign.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [report_date, session_source, session_campaign]
+    columns:
+      - name: report_date
+        tests: [not_null]
+      - name: platform
+        tests:
+          - not_null
+
+  - name: stg_fx_rates
+    description: Daily USD exchange rates with weekends and holidays forward-filled from the last published rate.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [rate_date, currency_code]
+    columns:
+      - name: rate_to_usd
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: false
+
+  - name: stg_ga4_events
+    description: Real GA4 events from the public sample dataset with the event_params array unnested for the session id.
+    columns:
+      - name: event_date
+        tests: [not_null]
+      - name: event_name
+        tests: [not_null]
+

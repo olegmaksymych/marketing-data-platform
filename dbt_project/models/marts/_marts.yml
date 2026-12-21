@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: dim_campaign
+    description: One row per platform campaign with the latest known name.
+    columns:
+      - name: campaign_key
+        tests: [unique, not_null]
+      - name: campaign_name
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: fct_ad_performance
+    description: Valid daily ad performance by campaign in USD. Incremental, partitioned by report_date and clustered by platform and campaign.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [report_date, campaign_key]
+    columns:
+      - name: campaign_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_campaign')
+              field: campaign_key
+      - name: spend_usd
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: clicks
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+  - name: mart_marketing_roas
+    description: Daily KPIs per platform (CTR, CPC, CPA, ROAS) with a rolling 7-day ROAS.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [report_date, platform]
+    columns:
+      - name: roas
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+
+  - name: mart_attribution_gap
+    description: Platform-reported conversions and revenue compared with GA4 by day and platform.
+
+  - name: dq_rejected_ad_rows
+    description: Rows excluded from the fact table with the reason for rejection.
+    columns:
+      - name: rejection_reason
+        tests:
+          - accepted_values:
+              values: [clicks_exceed_impressions, negative_spend, negative_volume, missing_required_value]
+
+  - name: mart_web_traffic_daily
+    description: Daily users, sessions, purchases and revenue by first-user source, medium and device from the real GA4 sample data.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [event_date, first_user_source, first_user_medium, device_category]
+    columns:
+      - name: sessions
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0

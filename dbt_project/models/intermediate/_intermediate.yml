@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: int_ad_performance_usd
+    description: Ad platforms unioned into one grain (date, platform, campaign) with spend and revenue converted to USD.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [report_date, platform, campaign_id]
+    columns:
+      - name: platform
+        tests:
+          - accepted_values:
+              values: [google, meta, tiktok]
